@@ -1,4 +1,5 @@
 local M = {}
+local tmux = require("codock.tmux")
 
 -- Visual selection
 
@@ -179,6 +180,13 @@ end
 ---Get the working directory of the most recently focused codock terminal.
 ---@return string|nil cwd or nil if unavailable
 function M.get_terminal_cwd()
+	if tmux.available() then
+		local cwd = tmux.target_cwd()
+		if cwd then
+			return cwd
+		end
+	end
+
 	local term_buf = M.find_codock_terminal()
 	if not term_buf then
 		return nil

@@ -1,5 +1,6 @@
 local M = {}
 local utils = require("codock.utils")
+local tmux = require("codock.tmux")
 
 -- slot -> terminal buffer
 local slots = {}
@@ -369,6 +370,14 @@ end
 ---@param augroup integer autocmd group
 function M.toggle(slot, width, codock_cmd, augroup)
 	slot = normalize_slot(slot)
+
+	if tmux.available() then
+		if not tmux.toggle(slot, width, codock_cmd, utils.find_project_root()) then
+			vim.notify("Codock failed to open a tmux pane", vim.log.levels.ERROR)
+		end
+		return
+	end
+
 	local buf = M.get_slot(slot)
 
 	if buf then
@@ -386,6 +395,10 @@ end
 ---@param text string text to send
 ---@return boolean sent
 function M.send(text)
+	if tmux.available() then
+		return tmux.send(text)
+	end
+
 	local buf = utils.find_codock_terminal()
 	if not buf then
 		return false
@@ -412,6 +425,26 @@ end
 ---@param codock_cmd string command to run
 ---@param augroup integer autocmd group
 function M.send_or_open(text, width, codock_cmd, augroup)
+	if tmux.available() then
+		local slot, pane = tmux.resolve_target()
+		if not pane then
+			if tmux.toggle(1, width, codock_cmd, utils.find_project_root()) then
+				vim.defer_fn(function()
+					if tmux.available() then
+						tmux.send(text)
+					end
+				end, 3000)
+			end
+			return
+		end
+
+		if not tmux.show(slot, pane, width) then
+			return
+		end
+		tmux.send(text)
+		return
+	end
+
 	local buf = utils.find_codock_terminal()
 	if not buf then
 		M.toggle(1, width, codock_cmd, augroup)
@@ -434,6 +467,10 @@ end
 ---@param width integer terminal width
 ---@return integer resized_count number of codock terminal windows resized
 function M.resize_all(width)
+	if tmux.available() then
+		return tmux.resize_all(width)
+	end
+
 	local resized_count = 0
 
 	for _, tab in ipairs(vim.api.nvim_list_tabpages()) do

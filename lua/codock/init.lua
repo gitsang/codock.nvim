@@ -1,6 +1,7 @@
 local M = {}
 local utils = require("codock.utils")
 local terminal = require("codock.terminal")
+local tmux = require("codock.tmux")
 local commands = require("codock.commands")
 
 ---@class CodockOptions
@@ -10,6 +11,7 @@ local commands = require("codock.commands")
 ---@field header? boolean
 ---@field open_path_on_click? boolean
 ---@field follow_output? boolean
+---@field tmux? boolean
 ---@field actions? CodockAction[]
 
 ---Setup function for codock.nvim
@@ -29,6 +31,10 @@ function M.setup(opts)
 	vim.api.nvim_set_hl(0, "CodockHeader", { link = "StatusLine", default = true })
 	terminal.enable_header(opts.header ~= false)
 	terminal.enable_open_path_on_click(opts.open_path_on_click ~= false)
+
+	-- Whether to open terminals as tmux panes when Neovim runs inside tmux.
+	-- Runtime toggling is done with `:CodockTmux`.
+	tmux.enable(opts.tmux == true)
 
 	-- Whether an unfocused terminal keeps following the latest output. Runtime
 	-- toggling is done with `:CodockScroll`.

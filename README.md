@@ -20,9 +20,10 @@ Using [lazy.nvim](https://github.com/folke/lazy.nvim):
     header = true, -- Show a one-line header with the slot number above each terminal
     open_path_on_click = true, -- Open file paths clicked in the terminal
     follow_output = true, -- Keep terminals following the latest output (losing and gaining focus)
+    tmux = false, -- Open the sidebar as a tmux pane when running inside tmux
     actions = {},
   },
-  cmd = { "Codock", "CodockFilePosPaste", "CodockFilePosYank", "CodockActions", "CodockWidth", "CodockScroll" },
+  cmd = { "Codock", "CodockFilePosPaste", "CodockFilePosYank", "CodockActions", "CodockWidth", "CodockScroll", "CodockTmux" },
   keys = {
       { "<leader>CCO", "<cmd>Codock opencode<cr>", desc = "Toggle Opencode", mode = { "n", "v" } },
       { "<leader>CCC", "<cmd>Codock claude<cr>", desc = "Toggle Claude", mode = { "n", "v" } },
@@ -136,6 +137,27 @@ opts = {
   open_path_on_click = false,
 }
 ```
+
+### 2.7 CodockTmux Command
+
+`tmux = true` (or `:CodockTmux on`) makes codock open its sidebar as a tmux pane when Neovim runs inside tmux; outside tmux it keeps using Neovim splits. Toggle it at runtime with `:CodockTmux`:
+
+- `:CodockTmux` - toggle tmux pane mode
+- `:CodockTmux on` - use tmux panes when inside tmux
+- `:CodockTmux off` - always use Neovim splits
+- `:CodockTmux status` - show the current mode
+
+In tmux pane mode:
+
+- `:Codock`, slot counts (`:2Codock`) and a command argument (`:3Codock claude`) all open/toggle tmux panes, split to the right of Neovim's pane with the configured width and started in the project root.
+- Toggling a visible pane hides it by moving it to a detached `codock-hidden` tmux session, so the CLI process keeps running. Toggling again joins the same pane back beside Neovim.
+- `:CodockFilePosPaste`, `:CodockFilePos` and `:CodockActions` send text to the focused codock pane, falling back to the most recently used pane, and reopen it first when it is hidden. A newly opened pane gets the same startup delay as a Neovim terminal.
+- Relative file paths for file positions use the tmux pane's current working directory.
+- `:CodockWidth` resizes every visible codock pane. Hidden panes remember the new width and are resized when shown again.
+
+Features tied to Neovim terminal buffers do not apply to tmux panes: `:CodockScroll`, the slot header (`header`) and click-to-open (`open_path_on_click`). Those are managed by tmux for a tmux pane.
+
+Turning tmux mode off hides the panes it manages; their processes stay alive and come back when the mode is turned on again and the slot is toggled.
 
 ## 3. Supported AI CLI Tools
 

@@ -1,5 +1,6 @@
 local M = {}
 local terminal = require("codock.terminal")
+local tmux = require("codock.tmux")
 local action_select = require("codock.actions.select")
 
 ---@class CodockCommandState
@@ -67,6 +68,40 @@ function M.register(opts)
 	--   :CodockScroll        toggle
 	--   :CodockScroll on     keep following the latest output when unfocused
 	--   :CodockScroll off    leave the viewport where the user put it
+	-- Create CodockTmux command to toggle tmux pane mode.
+	--   :CodockTmux         toggle
+	--   :CodockTmux on      use tmux panes when inside tmux
+	--   :CodockTmux off     always use Neovim splits
+	--   :CodockTmux status  show the current mode
+	vim.api.nvim_create_user_command("CodockTmux", function(cmd_opts)
+		local arg = cmd_opts.args
+
+		if arg == "status" then
+			vim.notify("Codock tmux mode is " .. tmux.status_text(), vim.log.levels.INFO)
+			return
+		end
+
+		local enabled
+		if arg == "" or arg == "toggle" then
+			enabled = not tmux.enabled()
+		elseif arg == "on" then
+			enabled = true
+		elseif arg == "off" then
+			enabled = false
+		else
+			vim.notify("CodockTmux expects on, off, toggle or status", vim.log.levels.ERROR)
+			return
+		end
+
+		tmux.enable(enabled)
+		vim.notify("Codock tmux mode turned " .. tmux.status_text(), vim.log.levels.INFO)
+	end, {
+		nargs = "?",
+		complete = function()
+			return { "on", "off", "toggle", "status" }
+		end,
+	})
+
 	vim.api.nvim_create_user_command("CodockScroll", function(cmd_opts)
 		local arg = cmd_opts.args
 

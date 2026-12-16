@@ -20,9 +20,10 @@
     header = true, -- 在每个终端窗口上方显示一行带槽位号的头部
     open_path_on_click = true, -- 点击终端中的文件路径时打开文件
     follow_output = true, -- 终端持续跟随最新输出（失焦与重新聚焦时均生效）
+    tmux = false, -- 在 tmux 中运行时，将侧边栏作为 tmux pane 打开
     actions = {},
   },
-  cmd = { "Codock", "CodockFilePosPaste", "CodockFilePosYank", "CodockActions", "CodockWidth", "CodockScroll" },
+  cmd = { "Codock", "CodockFilePosPaste", "CodockFilePosYank", "CodockActions", "CodockWidth", "CodockScroll", "CodockTmux" },
   keys = {
       { "<leader>CCO", "<cmd>Codock opencode<cr>", desc = "Toggle Opencode", mode = { "n", "v" } },
       { "<leader>CCC", "<cmd>Codock claude<cr>", desc = "Toggle Claude", mode = { "n", "v" } },
@@ -134,6 +135,27 @@ opts = {
   open_path_on_click = false,
 }
 ```
+
+### 2.7 CodockTmux 命令
+
+设置 `tmux = true`（或执行 `:CodockTmux on`）后，当 Neovim 运行在 tmux 中时，codock 会把侧边栏作为 tmux pane 打开；不在 tmux 中时仍使用 Neovim 分割窗口。运行时可随时切换：
+
+- `:CodockTmux` - 切换 tmux pane 模式
+- `:CodockTmux on` - 在 tmux 中使用 tmux pane
+- `:CodockTmux off` - 始终使用 Neovim 分割窗口
+- `:CodockTmux status` - 查看当前模式
+
+在 tmux pane 模式下：
+
+- `:Codock`、数字槽位（`:2Codock`）和命令参数（`:3Codock claude`）都会打开/切换 tmux pane：在 Neovim 所在 pane 右侧按配置的宽度分割，并工作于项目根目录。
+- 切换可见 pane 时，会将其移动到独立的 `codock-hidden` tmux 会话中以隐藏，CLI 进程继续运行；再次切换会把同一个 pane 接回 Neovim 旁边。
+- `:CodockFilePosPaste`、`:CodockFilePos` 和 `:CodockActions` 会把文本发送到当前聚焦的 codock pane（否则发送到最近使用的 pane）；若目标 pane 已隐藏，会先重新显示。新建 pane 时与 Neovim 终端一样会等待启动。
+- 文件位置中的相对路径基于 tmux pane 的当前工作目录计算。
+- `:CodockWidth` 会调整所有可见 codock pane 的宽度；隐藏的 pane 会记住新宽度，在重新显示时生效。
+
+依赖 Neovim 终端 buffer 的功能不适用于 tmux pane：`:CodockScroll`、槽位头部（`header`）以及点击打开文件（`open_path_on_click`），这些在 tmux pane 中由 tmux 负责。
+
+关闭 tmux 模式时会隐藏它管理的 pane；相关进程仍然存活，重新开启 tmux 模式并切换对应槽位即可恢复。
 
 ## 3. 支持的 AI CLI 工具
 
