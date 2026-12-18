@@ -43,7 +43,7 @@ This is a Neovim plugin written in Lua that opens a terminal with AI CLI tools (
 - `lua/codock/terminal.lua` - terminal slot registry, window/buffer lifecycle,
   slot header (winbar), and the scroll-to-bottom-on-blur hook
   (`enable_follow_output`)
-- `lua/codock/commands.lua` - user command registration (`Codock`, `CodockActions`, `CodockWidth`, `CodockScroll`, `CodockTmux`)
+- `lua/codock/commands.lua` - user command registration (`Codock`, `CodockActions`, `CodockWidth`, `CodockScroll`, `CodockTmux`, `CodockRoot`)
 - `lua/codock/tmux.lua` - optional tmux pane backend: creates/toggles panes by
   slot, hides them in a detached `codock-hidden` session, sends text with
   `send-keys`, and resizes panes for `CodockWidth`
@@ -58,7 +58,11 @@ This is a Neovim plugin written in Lua that opens a terminal with AI CLI tools (
 - `lua/codock/open_path.lua` - click-to-open handling for file paths in terminal
   output (replaces the editor window's buffer, keeps it listed for the buffer
   line)
-- Creates Codock user commands (Codock, CodockFilePos, CodockActions, CodockWidth, CodockScroll, CodockTmux)
+- Creates Codock user commands (Codock, CodockFilePos, CodockActions, CodockWidth, CodockScroll, CodockTmux, CodockRoot)
+- `:CodockRoot` switches where new terminals start (`git` = git project root,
+  the default, or `cwd` = current working directory; also `toggle`/`status` or
+  the `root` option). The mode lives in `lua/codock/utils.lua` and is read by
+  `find_project_root()`, so it applies to new terminals only
 - `:CodockScroll` toggles the scroll-to-bottom-on-blur behavior (`on`/`off`/`toggle`/
   `status`, or the `follow_output` option); it re-registers or removes the
   `WinLeave`/`TermLeave` autocmds for every existing codock terminal. Turning it

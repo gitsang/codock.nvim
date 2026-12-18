@@ -12,6 +12,7 @@ local commands = require("codock.commands")
 ---@field open_path_on_click? boolean
 ---@field follow_output? boolean
 ---@field tmux? boolean
+---@field root? "git"|"cwd"
 ---@field actions? CodockAction[]
 
 ---Setup function for codock.nvim
@@ -35,6 +36,15 @@ function M.setup(opts)
 	-- Whether to open terminals as tmux panes when Neovim runs inside tmux.
 	-- Runtime toggling is done with `:CodockTmux`.
 	tmux.enable(opts.tmux == true)
+
+	-- Where new terminals start: the git project root, or the current working
+	-- directory. Runtime toggling is done with `:CodockRoot`.
+	if not utils.set_root_mode(opts.root or "git") then
+		vim.notify(
+			string.format('Codock root expects "git" or "cwd", got %s', vim.inspect(opts.root)),
+			vim.log.levels.ERROR
+		)
+	end
 
 	-- Whether an unfocused terminal keeps following the latest output. Runtime
 	-- toggling is done with `:CodockScroll`.

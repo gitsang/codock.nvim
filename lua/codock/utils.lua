@@ -196,10 +196,38 @@ end
 
 -- Paths
 
----Find the project root via git, falling back to the current working directory.
+---Where new codock terminals are started: the git project root ("git") or the
+---current working directory ("cwd").
+---@type "git"|"cwd"
+local root_mode = "git"
+
+---Set where new codock terminals are started.
+---@param value "git"|"cwd"
+---@return boolean ok false when value is neither "git" nor "cwd"
+function M.set_root_mode(value)
+	if value ~= "git" and value ~= "cwd" then
+		return false
+	end
+	root_mode = value
+	return true
+end
+
+---Get where new codock terminals are started.
+---@return "git"|"cwd" mode
+function M.root_mode()
+	return root_mode
+end
+
+---Find the directory a new codock terminal should start in: the git project
+---root, or the current working directory when `root = "cwd"` or when git is not
+---available.
 ---@return string root
 function M.find_project_root()
 	local cwd = vim.fn.getcwd()
+	if root_mode == "cwd" then
+		return cwd
+	end
+
 	local ok, result = pcall(vim.fn.system, { "git", "-C", cwd, "rev-parse", "--show-toplevel" })
 	if ok and type(result) == "string" then
 		local root = result:gsub("[\r\n]+$", "")

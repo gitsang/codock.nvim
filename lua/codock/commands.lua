@@ -1,6 +1,7 @@
 local M = {}
 local terminal = require("codock.terminal")
 local tmux = require("codock.tmux")
+local utils = require("codock.utils")
 local action_select = require("codock.actions.select")
 
 ---@class CodockCommandState
@@ -64,10 +65,6 @@ function M.register(opts)
 		end
 	end, { nargs = "?" })
 
-	-- Create CodockScroll command to toggle the scroll-to-bottom-on-blur hook.
-	--   :CodockScroll        toggle
-	--   :CodockScroll on     keep following the latest output when unfocused
-	--   :CodockScroll off    leave the viewport where the user put it
 	-- Create CodockTmux command to toggle tmux pane mode.
 	--   :CodockTmux         toggle
 	--   :CodockTmux on      use tmux panes when inside tmux
@@ -102,6 +99,11 @@ function M.register(opts)
 		end,
 	})
 
+	-- Create CodockScroll command to toggle the scroll-to-bottom-on-blur hook.
+	--   :CodockScroll        toggle
+	--   :CodockScroll on     keep following the latest output when unfocused
+	--   :CodockScroll off    leave the viewport where the user put it
+	--   :CodockScroll status show the current mode
 	vim.api.nvim_create_user_command("CodockScroll", function(cmd_opts)
 		local arg = cmd_opts.args
 
@@ -134,6 +136,38 @@ function M.register(opts)
 		nargs = "?",
 		complete = function()
 			return { "on", "off", "toggle", "status" }
+		end,
+	})
+
+	-- Create CodockRoot command to switch where new terminals are started.
+	--   :CodockRoot         toggle between the git project root and the current path
+	--   :CodockRoot git     start in the git project root
+	--   :CodockRoot cwd     start in the current working directory
+	--   :CodockRoot status  show the current mode
+	vim.api.nvim_create_user_command("CodockRoot", function(cmd_opts)
+		local arg = cmd_opts.args
+
+		if arg == "status" then
+			vim.notify("Codock root mode is " .. utils.root_mode(), vim.log.levels.INFO)
+			return
+		end
+
+		local mode
+		if arg == "" or arg == "toggle" then
+			mode = utils.root_mode() == "git" and "cwd" or "git"
+		elseif arg == "git" or arg == "cwd" then
+			mode = arg
+		else
+			vim.notify("CodockRoot expects git, cwd, toggle or status", vim.log.levels.ERROR)
+			return
+		end
+
+		utils.set_root_mode(mode)
+		vim.notify("Codock root mode turned " .. mode, vim.log.levels.INFO)
+	end, {
+		nargs = "?",
+		complete = function()
+			return { "git", "cwd", "toggle", "status" }
 		end,
 	})
 end

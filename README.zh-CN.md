@@ -21,9 +21,10 @@
     open_path_on_click = true, -- 点击终端中的文件路径时打开文件
     follow_output = true, -- 终端持续跟随最新输出（失焦与重新聚焦时均生效）
     tmux = false, -- 在 tmux 中运行时，将侧边栏作为 tmux pane 打开
+    root = "git", -- 新终端的启动目录：git 项目根目录或当前路径（"git" 或 "cwd"）
     actions = {},
   },
-  cmd = { "Codock", "CodockFilePosPaste", "CodockFilePosYank", "CodockActions", "CodockWidth", "CodockScroll", "CodockTmux" },
+  cmd = { "Codock", "CodockFilePosPaste", "CodockFilePosYank", "CodockActions", "CodockWidth", "CodockScroll", "CodockTmux", "CodockRoot" },
   keys = {
       { "<leader>CCO", "<cmd>Codock opencode<cr>", desc = "Toggle Opencode", mode = { "n", "v" } },
       { "<leader>CCC", "<cmd>Codock claude<cr>", desc = "Toggle Claude", mode = { "n", "v" } },
@@ -49,7 +50,7 @@
 - `:2:Codock` 或 `:2Codock` - Toggle 槽位 2
 - `:3:Codock claude` - Toggle 槽位 3（槽位 3 不存在时使用 `claude` 创建）
 
-如果槽位还没有终端，`:Codock` 会创建运行配置的 AI CLI 命令的终端。终端会在 git 项目根目录中启动；如果没有 git 仓库，则在当前工作目录中启动。如果槽位已有可见终端，`:Codock` 会隐藏它的窗口。如果槽位已有隐藏终端，`:Codock` 会在新分割窗口中重新显示它，并复用同一个 buffer 和进程。
+如果槽位还没有终端，`:Codock` 会创建运行配置的 AI CLI 命令的终端。终端会在 git 项目根目录中启动；如果没有 git 仓库，则在当前工作目录中启动。设置 `root = "cwd"` 或执行 `:CodockRoot cwd` 可以改为在当前路径启动（见 [2.8 CodockRoot 命令](#28-codockroot-命令)）。如果槽位已有可见终端，`:Codock` 会隐藏它的窗口。如果槽位已有隐藏终端，`:Codock` 会在新分割窗口中重新显示它，并复用同一个 buffer 和进程。
 
 count 在 mapping 前同样生效，因此 `2<leader>CCP` 会 toggle 上面配置中 `<leader>CCP` 对应的槽位 2。
 
@@ -156,6 +157,23 @@ opts = {
 依赖 Neovim 终端 buffer 的功能不适用于 tmux pane：`:CodockScroll`、槽位头部（`header`）以及点击打开文件（`open_path_on_click`），这些在 tmux pane 中由 tmux 负责。
 
 关闭 tmux 模式时会隐藏它管理的 pane；相关进程仍然存活，重新开启 tmux 模式并切换对应槽位即可恢复。
+
+### 2.8 CodockRoot 命令
+
+新终端默认在 git 项目根目录启动；没有 git 仓库时在当前工作目录启动。`:CodockRoot` 可在运行时在这两个位置之间切换：
+
+- `:CodockRoot` - 在 git 项目根目录与当前路径之间切换
+- `:CodockRoot git` - 在 git 项目根目录启动
+- `:CodockRoot cwd` - 在当前工作目录启动（遵循 `:cd`/`:lcd`/`:tcd`）
+- `:CodockRoot status` - 查看当前模式
+
+可通过 `root` 选项（`"git"`，默认值，或 `"cwd"`）设置初始值，或用 `:CodockRoot cwd` 只在当前会话中修改。该模式只影响之后新建的终端：已有终端的槽位会保持其进程启动时的目录，因此需要用其他槽位（例如 `:2Codock`）在新目录中打开终端。
+
+```lua
+opts = {
+  root = "cwd",
+}
+```
 
 ## 3. 支持的 AI CLI 工具
 

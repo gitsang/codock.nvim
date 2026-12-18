@@ -21,9 +21,10 @@ Using [lazy.nvim](https://github.com/folke/lazy.nvim):
     open_path_on_click = true, -- Open file paths clicked in the terminal
     follow_output = true, -- Keep terminals following the latest output (losing and gaining focus)
     tmux = false, -- Open the sidebar as a tmux pane when running inside tmux
+    root = "git", -- Where new terminals start: the git project root or the current path ("git" or "cwd")
     actions = {},
   },
-  cmd = { "Codock", "CodockFilePosPaste", "CodockFilePosYank", "CodockActions", "CodockWidth", "CodockScroll", "CodockTmux" },
+  cmd = { "Codock", "CodockFilePosPaste", "CodockFilePosYank", "CodockActions", "CodockWidth", "CodockScroll", "CodockTmux", "CodockRoot" },
   keys = {
       { "<leader>CCO", "<cmd>Codock opencode<cr>", desc = "Toggle Opencode", mode = { "n", "v" } },
       { "<leader>CCC", "<cmd>Codock claude<cr>", desc = "Toggle Claude", mode = { "n", "v" } },
@@ -49,7 +50,7 @@ The `:Codock` command toggles a codock terminal window in a vertical split. Each
 - `:2:Codock` or `:2Codock` - Toggle slot 2
 - `:3:Codock claude` - Toggle slot 3 (runs `claude` when slot 3 is created)
 
-If the slot has no terminal yet, `:Codock` creates one running the configured AI CLI command. The terminal starts in the git project root when available; otherwise it starts in the current working directory. If the slot already has a visible terminal, `:Codock` hides its window. If the slot has a hidden terminal, `:Codock` shows it again in a new split, keeping the same buffer and process.
+If the slot has no terminal yet, `:Codock` creates one running the configured AI CLI command. The terminal starts in the git project root when available; otherwise it starts in the current working directory. Use `root = "cwd"` or `:CodockRoot cwd` to start in the current path instead (see [2.8 CodockRoot Command](#28-codockroot-command)). If the slot already has a visible terminal, `:Codock` hides its window. If the slot has a hidden terminal, `:Codock` shows it again in a new split, keeping the same buffer and process.
 
 Counts also work before mappings, so `2<leader>CCP` toggles slot 2 with the `<leader>CCP` mapping shown above.
 
@@ -108,8 +109,6 @@ Set the initial value with the `follow_output` option, or run `:CodockScroll off
 
 ### 2.6 Opening File Paths by Clicking
 
-### 2.6 Opening File Paths by Clicking
-
 Clicking a file path in a codock terminal opens it in the editor window next to the terminal, without leaving terminal mode, so the CLI session keeps running. The file is opened like a normal `:edit`: it becomes a listed buffer, so it shows up in the buffer line (and in `:ls`) and the file that was displayed stays one switch away.
 
 Supported formats:
@@ -158,6 +157,23 @@ In tmux pane mode:
 Features tied to Neovim terminal buffers do not apply to tmux panes: `:CodockScroll`, the slot header (`header`) and click-to-open (`open_path_on_click`). Those are managed by tmux for a tmux pane.
 
 Turning tmux mode off hides the panes it manages; their processes stay alive and come back when the mode is turned on again and the slot is toggled.
+
+### 2.8 CodockRoot Command
+
+New terminals start in the git project root by default, or in the current working directory when git is not available. `:CodockRoot` switches between those two locations at runtime:
+
+- `:CodockRoot` - toggle between the git project root and the current path
+- `:CodockRoot git` - start in the git project root
+- `:CodockRoot cwd` - start in the current working directory (respecting `:cd`/`:lcd`/`:tcd`)
+- `:CodockRoot status` - show the current mode
+
+Set the initial value with the `root` option (`"git"`, the default, or `"cwd"`), or run `:CodockRoot cwd` for a session-only change. The mode applies to terminals created afterwards: a slot that already has a terminal keeps the directory its process was started in, so use another slot (e.g. `:2Codock`) to open one in the new location.
+
+```lua
+opts = {
+  root = "cwd",
+}
+```
 
 ## 3. Supported AI CLI Tools
 
